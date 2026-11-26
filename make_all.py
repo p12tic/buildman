@@ -765,7 +765,7 @@ class Project:
         build_options = [
             f'parallel={num_cores}',
         ]
-        build_profiles = []
+        build_profiles = ["ccache"]
         if not do_check:
             build_options += ['nocheck', 'noinsttest', 'nodoc']
             build_profiles += ['nocheck', 'noinsttest', 'nodoc']
@@ -782,11 +782,12 @@ class Project:
         if arch is not None:
             cmd += [f'-a{arch}']
 
+        env={'CCACHE_DIR': os.path.expanduser('~/.ccache')}
         if do_source is True:
             r = sh(cmd + ['-S', '-sa', '-d'] + key_args,
-                   cwd=tar_path)
+                   cwd=tar_path, env=env)
         else:
-            r = sh(cmd + ['-sa'] + key_args, cwd=tar_path)
+            r = sh(cmd + ['-sa'] + key_args, cwd=tar_path, env=env)
         if r != 0:
             out("ERROR: Building project {0} failed".format(self.proj_name))
             sys.exit(1)
