@@ -498,15 +498,20 @@ class Project:
             sys.exit(1)
         for line in open(changelog_path).readlines():
             if line:
-                m = re.match(r'^\s*([\w_+-.]+)\s*\(([\w_.:+~]+)(?:-([\w_.~+:]+))?\)',
-                             line)
+                m = re.match(r'^\s*([\w_+.-]+)\s*\(([\w_.:+~-]+)\)', line)
                 if not m:
                     out('ERROR: could not match changelog line: \'{0}\''.format(
                         line))
                     sys.exit(1)
                 name = m.group(1)
-                ver = m.group(2)
-                deb_ver = m.group(3)
+                full_ver = m.group(2)
+
+                # Debian revision is everything after the last hyphen; the
+                # upstream version itself may contain hyphens
+                ver, sep, deb_ver = full_ver.rpartition('-')
+                if not sep:
+                    ver = full_ver
+                    deb_ver = None
 
                 # strip epoch
                 if ':' in ver:
